@@ -14,8 +14,10 @@ Everything below follows from that.
   plain HTTP for a LAN-only install. If you expose it beyond your own network,
   terminate TLS in front of it — the built-in Caddy sidecar does this, see
   [[HTTPS]].
-- **Don't publish port 8000 to the internet.** There is a single password and no
-  rate limiting, MFA, or lockout.
+- **Don't publish port 8000 to the internet.** It is the plain-HTTP path that
+  bypasses the proxy, and passkeys cannot be used on it.
+- **Require MFA**, and prefer passkeys. A password alone on an internet-facing
+  console that can wipe Macs is not enough.
 - **Prefer DNS-01 over HTTP-01.** HTTP-01 requires inbound port 80 permanently,
   which means putting this login page on the public internet. DNS-01 gets you the
   same trusted certificate with nothing forwarded.
@@ -39,15 +41,29 @@ This protects a **copied database file**. It does not protect against a
 compromised container — anything that can read the environment can decrypt them.
 Secrets are never rendered back into the UI.
 
-## What isn't there
+## What's there since 3.0.0
+
+- Named accounts, Argon2id password hashes, three roles
+- Passkeys (WebAuthn) and TOTP, with single-use hashed recovery codes
+- Optional org-wide MFA requirement
+- Server-side sessions, listable and revocable per device
+- Login throttling per account and per source IP, with lockout
+- An audit log of sign-ins, user and factor changes, and every job run
+
+See [[Users and Roles]] and [[Two Factor Authentication]].
+
+## What still isn't there
 
 Being explicit, so you can decide whether that's acceptable:
 
-- No user accounts, no MFA, no SSO. One shared password.
-- No rate limiting or lockout on the login form.
-- No audit trail of *who* did something — only that a job ran.
-- No approval workflow. Anyone who can sign in can schedule a fleet wipe.
+- No SSO or SCIM. Accounts are managed in this app only.
+- No per-instance or per-job permissions — an operator can run any job against
+  any configured tenant.
+- No approval workflow. Any operator can schedule a fleet wipe on their own.
+- No email or webhook alerting; the audit log is read in the UI.
 - No outbound allowlisting. The app talks to whatever Base URL you configure.
+- **Break-glass is on by default** — `ADMIN_PASSWORD` skips MFA. Turn it off
+  once your recovery codes are saved.
 
 If any of those are dealbreakers for your environment, they should be — this is a
 small self-hosted tool, not an enterprise product.

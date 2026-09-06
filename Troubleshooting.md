@@ -53,13 +53,29 @@ mean the device ID you targeted was null. The run log collapses it to one line
 | More devices affected than expected | The target was a smart group; membership resolves when the job fires, not when you saved it |
 | A scope change you made in the console disappeared | Scope writes are read-modify-write. The tool reads the current group list, edits it, and PUTs the whole thing back — a console change between the read and the write is overwritten |
 
+## Signing in
+
+| Symptom | Cause |
+|---|---|
+| "Too many failed attempts" and the password is right | Lockout, default 15 minutes. An admin can clear it by resetting that user's password |
+| No **Sign in with a passkey** button | Passkeys need HTTPS on the configured hostname. Over plain HTTP the button is hidden by design — see [[Two Factor Authentication]] |
+| A registered passkey isn't offered by the browser | You're on a different hostname or the LAN IP. Passkeys are bound to one domain |
+| Every passkey stopped working at once | The HTTPS hostname or `WEBAUTHN_RP_ID` changed. Everyone re-enrols |
+| "That passkey's signature counter went backwards" | Two authenticators are answering for one credential. Remove it and register a new one |
+| TOTP codes always rejected | Clock drift on the phone — turn on automatic time |
+| "That code has already been used" | Codes are single-use within their 30-second step. Wait for the next one |
+| Locked out entirely | Recovery code, then another admin clearing your factors, then break-glass. See [[Two Factor Authentication]] |
+| Redirected to `/account?enroll=1` on every page | MFA is required org-wide and this account has no factor yet |
+| A page says "That page needs a different role" | Expected — ask an admin to change your role under Users |
+
 ## The app
 
 | Symptom | Cause |
 |---|---|
 | Every instance suddenly fails to authenticate | `SECRET_KEY` changed. Stored credentials are encrypted with a key derived from it; they can't be recovered, only re-entered |
 | Unstyled page, no CSS | Old versions loaded Bootstrap from a CDN at runtime. Current images vendor it at build time; upgrade |
-| Can't sign in | `ADMIN_PASSWORD` is set at container creation. `docker compose up -d` after changing `.env`, not `docker restart` |
+| `ADMIN_PASSWORD` changed but the old one still works | It creates the `admin` account only on first boot; after that the account has its own password. The new value still works as break-glass |
+| Can't sign in at all after an upgrade | `docker compose up -d` after changing `.env`, not `docker restart` — environment is set at container creation |
 | Times look wrong | Each job carries its own timezone; the dashboard uses `TZ`. Check the job, not just the host |
 
 ## Useful commands

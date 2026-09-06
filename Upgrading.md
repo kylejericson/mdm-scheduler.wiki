@@ -1,5 +1,31 @@
 # Upgrading
 
+## Scripted, on Proxmox
+
+If the stack runs in a Proxmox LXC, `scripts/deploy.sh` from the release does
+all of it from your workstation — backs up the data volume, `.env` and the
+current code, copies the tarball via the Proxmox host, extracts, rebuilds,
+waits for `/health`, and then — only if that worked — commits, tags and pushes
+the release to GitHub:
+
+```bash
+./deploy.sh ~/Downloads/mdm-scheduler-3.0.0.tar.gz
+```
+
+Deploy runs before publish on purpose: a tag is what other people pull, so it
+should never point at a build that didn't start.
+
+- `--no-git` deploys without touching the repo
+- `--no-deploy` publishes without touching the container
+- `PVE_HOST`, `CTID`, `STACK_DIR`, `COMPOSE_FILE`, `REPO_DIR` and `BRANCH`
+  override the defaults
+
+It stops before changing anything if the backup fails, refuses a tag that
+already exists locally or on the remote, and scans the staged diff for
+high-entropy secrets before pushing.
+
+## By hand
+
 ```bash
 cd mdm-scheduler
 git pull
@@ -33,6 +59,33 @@ Keep `SECRET_KEY` with that archive. Restoring the database onto a container wit
 a different key leaves every stored credential unreadable.
 
 ## Version-specific notes
+
+Short form here; the full account of each release is in [[Release Notes]].
+
+### Upgrading to 3.0.0
+
+This release adds accounts, MFA and an audit log. **Nothing breaks and there is
+nothing to migrate**: on first boot your existing `ADMIN_PASSWORD` becomes an
+`admin` account with that same password, and you sign in exactly as before.
+
+Three things to do afterwards, in order:
+
+1. **Your account** → register a passkey or an authenticator app, and save the
+   recovery codes somewhere you can reach without that device.
+2. **Users** → create accounts for anyone else who uses it, with the narrowest
+   role that works. Operators can schedule jobs without ever seeing an API
+   credential.
+3. **Users → Security policy** → turn off break-glass. `ADMIN_PASSWORD` skips
+   MFA by design, which is your way back in from a lost authenticator — and a
+   way past MFA for anyone who can read your environment. Once recovery codes
+   are saved, that trade stops being worth it.
+
+Set up [[HTTPS]] *before* registering passkeys. They bind to a hostname, so one
+registered on the LAN address is useless afterwards — and a bare IP can't be a
+relying party at all.
+
+New environment variables are all optional; see [[Configuration]].
+
 
 ### Upgrading to 2.3.2 or later
 

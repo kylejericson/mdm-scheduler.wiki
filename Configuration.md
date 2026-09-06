@@ -6,7 +6,16 @@ next to `compose.yaml`, or set them as stack variables in Portainer.
 | Variable | Default | Notes |
 |---|---|---|
 | `SECRET_KEY` | *required* | Encrypts stored MDM credentials, signs session cookies. Generate with `openssl rand -hex 32`. Changing it makes stored credentials unreadable |
-| `ADMIN_PASSWORD` | *required* | The UI password. There is no username |
+| `ADMIN_PASSWORD` | *required* | Creates the first `admin` account. Also stays a break-glass sign-in that skips MFA — see [[Users and Roles]] |
+| `LOGIN_MAX_FAILURES` | `5` | Failed sign-ins per account before a temporary lockout |
+| `IP_MAX_FAILURES` | `20` | Failed sign-ins per source IP in the same window |
+| `LOGIN_WINDOW_SECONDS` | `900` | The window both counters use |
+| `LOGIN_LOCKOUT_SECONDS` | `900` | How long a locked account stays locked |
+| `RECOVERY_CODE_COUNT` | `10` | Recovery codes issued per account |
+| `AUDIT_RETENTION` | `10000` | Audit rows kept |
+| `WEBAUTHN_RP_ID` | *derived* | Domain passkeys bind to. Defaults to the configured HTTPS hostname. **Changing it invalidates every registered passkey** |
+| `WEBAUTHN_RP_NAME` | `MDM Scheduler` | Name shown in the browser's passkey prompt |
+| `WEBAUTHN_EXTRA_ORIGINS` | *empty* | Extra allowed origins, comma separated. Only needed for a non-standard port |
 | `TZ` | `UTC` | Default timezone for new schedules and for dashboard timestamps |
 | `PORT` | `8000` | Host port for the app |
 | `HTTP_PORT` | `80` | Host port for Caddy's HTTP listener |
@@ -28,7 +37,9 @@ cookies.
 - Store it with your database backup, not only in `.env` on the host.
 - If you lose it, the app still starts — decryption failures degrade to empty
   strings rather than crashing — but every instance will fail to authenticate
-  until you re-enter its credentials.
+  until you re-enter its credentials, and every enrolled authenticator app stops
+  verifying (TOTP secrets are encrypted with it too). Passkeys survive; recovery
+  codes do not, since they are hashed with it.
 
 ## Timezones
 

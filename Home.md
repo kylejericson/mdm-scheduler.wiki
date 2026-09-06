@@ -18,8 +18,11 @@ Self-hosted, two containers, one SQLite file.
 | Point it at Jamf Pro | [[Connecting Jamf Pro]] |
 | Point it at Iru | [[Connecting Iru]] |
 | Build your first schedule | [[Scheduling Jobs]] |
+| Add colleagues and set roles | [[Users and Roles]] |
+| Turn on passkeys or an authenticator app | [[Two Factor Authentication]] |
 | Put it behind HTTPS | [[HTTPS]] |
 | Work out why something failed | [[Troubleshooting]] |
+| See what changed in a version | [[Release Notes]] |
 
 ## What it does
 
@@ -57,6 +60,11 @@ cron expression, each schedule carrying its own timezone.
 This tool stores MDM API credentials and can send `EraseDevice` to a fleet.
 Access to its UI is equivalent to admin access to your MDM tenant. Read
 [[Security]] before putting it anywhere other people can reach.
+
+From 3.0.0 it has named accounts with roles, passkeys and TOTP, login
+throttling and an audit log — which is what makes exposing it defensible. It
+still has no SSO and no approval workflow; [[Security]] lists what is and isn't
+there.
 
 ## Project
 

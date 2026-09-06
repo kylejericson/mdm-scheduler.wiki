@@ -18,8 +18,9 @@ cd mdm-scheduler
 docker compose up -d
 ```
 
-Open `http://<host>:8000`, sign in with the password you just set, add an MDM
-instance and press **Test**.
+Open `http://<host>:8000` and sign in as **admin** with the password you just
+set. Add an MDM instance, press **Test**, then go to **Users** to create real
+accounts and enrol a second factor.
 
 `bootstrap.sh` only writes a `.env` file. Do it by hand if you prefer:
 
@@ -89,6 +90,15 @@ themselves — losing them costs a fresh certificate issuance, nothing more.
 Upgrading from the old `jamf-scheduler` name? Set `DATA_VOLUME` in `.env` to the
 existing volume name (find it with `docker volume ls`) to keep your instances and
 history.
+
+## First steps after it's up
+
+1. **Your account** → register a passkey (needs [[HTTPS]] first) or an
+   authenticator app, and save the recovery codes.
+2. **Users** → create accounts for anyone else, with the narrowest role that
+   works. See [[Users and Roles]].
+3. **Users → Security policy** → turn off break-glass once your recovery codes
+   are saved somewhere safe.
 
 ## Verify
 
